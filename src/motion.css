@@ -1,0 +1,330 @@
+/* Cinematic motion system: one-shot text and image reveals, subtle pointer-only feedback. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.08em 0.025em 0.12em;
+  margin-bottom: -0.12em;
+  white-space: nowrap;
+}
+
+.word-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 112%, 0) scale(0.985);
+  animation: aresWordLift 880ms cubic-bezier(0.2, 0.82, 0.2, 1) both;
+  animation-delay: calc(120ms + var(--word-index, 0) * 95ms);
+}
+
+.metallic-heading {
+  color: var(--ivory);
+  background: none;
+  animation: none;
+}
+
+.metallic-heading .word-inner {
+  color: transparent;
+  background-color: var(--ivory);
+  background-image: linear-gradient(
+    108deg,
+    var(--ivory) 0%,
+    var(--champagne) 32%,
+    #ffffff 45%,
+    #c8c5bf 51%,
+    var(--ivory) 60%,
+    var(--champagne) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 230% 100%;
+  background-position: 110% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation-name: aresWordLift, aresMetalSweep;
+  animation-duration: 880ms, 1500ms;
+  animation-timing-function: cubic-bezier(0.2, 0.82, 0.2, 1), cubic-bezier(0.22, 1, 0.36, 1);
+  animation-delay: calc(120ms + var(--word-index, 0) * 95ms), 160ms;
+  animation-fill-mode: both, both;
+}
+
+.page-header--privacy .metallic-heading .word-inner,
+.page-header--terms .metallic-heading .word-inner {
+  background-color: var(--espresso);
+  background-image: linear-gradient(
+    108deg,
+    var(--espresso) 0%,
+    #84643d 36%,
+    #fffaf0 47%,
+    #a27a48 54%,
+    var(--espresso) 100%
+  );
+}
+
+.ares-reveal {
+  transform: translate3d(0, 24px, 0) scale(0.99);
+}
+
+.ares-reveal[data-revealed='true'] {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.image-reveal img,
+.ares-reveal[data-revealed='true'] .image-reveal img {
+  transform: scale(1.055);
+  transition: transform 1050ms cubic-bezier(0.2, 0.82, 0.2, 1),
+    opacity 850ms ease;
+}
+
+.image-reveal[data-revealed='true'] img,
+.ares-reveal[data-revealed='true'] .image-reveal img {
+  transform: scale(1);
+}
+
+.trainers-profile-images figure.image-reveal {
+  overflow: hidden;
+}
+
+.trainers-profile-images .image-reveal img {
+  opacity: 0.78;
+}
+
+.trainers-profile-images .image-reveal[data-revealed='true'] img {
+  opacity: 1;
+}
+
+.ares-tilt-wrap {
+  perspective: 1250px;
+}
+
+.ares-tilt {
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.82),
+    0 6px 16px -4px rgba(0, 0, 0, 0.58);
+}
+
+.ares-tilt::after {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 18%),
+    rgba(244, 240, 233, 0.12),
+    rgba(177, 138, 85, 0.035) 34%,
+    transparent 68%
+  );
+}
+
+.plan-card::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 212, 178, 0.36) 36%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(177, 138, 85, 0.28) 64%,
+    transparent 100%
+  );
+  background-size: 230% 100%;
+  background-position: 110% 0;
+  transition: background-position 850ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plan-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+      300px circle at var(--mx, 50%) var(--my, 18%),
+      rgba(232, 212, 178, 0.11),
+      transparent 68%
+    ),
+    linear-gradient(120deg, transparent 24%, rgba(244, 240, 233, 0.08) 48%, transparent 70%);
+  background-size: auto, 220% 100%;
+  background-position: center, 110% 0;
+  transition: opacity 420ms ease, background-position 850ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plan-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.btn:hover {
+  transform: translate3d(
+    var(--magnetic-x, 0px),
+    calc(var(--magnetic-y, 0px) - 1px),
+    0
+  );
+}
+
+.btn:active {
+  transform: translate3d(var(--magnetic-x, 0px), var(--magnetic-y, 0px), 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .image-reveal[data-revealed='true']:hover img,
+  .ares-reveal[data-revealed='true']:hover .image-reveal img {
+    transform: scale(1.035);
+  }
+
+  .plan-card:hover::before,
+  .plan-card.selected::before {
+    background-position: -15% 0;
+  }
+
+  .plan-card:hover::after {
+    opacity: 1;
+    background-position: center, -12% 0;
+  }
+
+  .plan-card.selected::after {
+    opacity: 0.55;
+    background-position: center, 54% 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .word-inner {
+    animation-duration: 680ms;
+    animation-delay: calc(70ms + var(--word-index, 0) * 55ms);
+    transform: translate3d(0, 105%, 0);
+  }
+
+  .metallic-heading {
+    animation-duration: 1000ms;
+    animation-delay: 80ms;
+  }
+
+  .metallic-heading .word-inner {
+    animation-name: aresWordLift, aresMetalSweep;
+    animation-duration: 680ms, 1000ms;
+    animation-delay: calc(70ms + var(--word-index, 0) * 55ms), 80ms;
+  }
+
+  .ares-reveal {
+    transition-duration: 420ms;
+    will-change: auto;
+  }
+
+  .image-reveal img,
+  .ares-reveal[data-revealed='true'] .image-reveal img {
+    transform: scale(1.025);
+    transition-duration: 650ms;
+  }
+
+  .image-reveal[data-revealed='true'] img,
+  .ares-reveal[data-revealed='true'] .image-reveal img {
+    transform: scale(1);
+  }
+
+  .plan-card::after {
+    display: none;
+  }
+
+  .btn:hover,
+  .btn:active {
+    transform: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .btn:hover::before {
+    left: -120%;
+  }
+
+  .btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .plan-card:hover::before {
+    background-position: 110% 0;
+  }
+
+  .plan-card:hover::after {
+    opacity: 0;
+  }
+
+  .media-card:hover .media-card-frame img,
+  .gallery-story-item:hover img,
+  .transform-slide figure:hover img {
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes aresWordLift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 112%, 0) scale(0.985);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, -3%, 0) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes aresMetalSweep {
+  0% {
+    background-position: 110% 0;
+  }
+  100% {
+    background-position: -115% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-inner,
+  .metallic-heading,
+  .ares-reveal,
+  .image-reveal img,
+  .ares-reveal[data-revealed='true'] .image-reveal img {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .metallic-heading {
+    color: var(--ivory) !important;
+    background: none !important;
+    -webkit-text-fill-color: var(--ivory) !important;
+  }
+
+  .metallic-heading .word-inner {
+    color: inherit !important;
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  .page-header--privacy .metallic-heading,
+  .page-header--terms .metallic-heading {
+    color: var(--espresso) !important;
+    -webkit-text-fill-color: var(--espresso) !important;
+  }
+
+  .page-header--privacy .metallic-heading .word-inner,
+  .page-header--terms .metallic-heading .word-inner {
+    color: var(--espresso) !important;
+    background-color: var(--espresso) !important;
+    -webkit-text-fill-color: var(--espresso) !important;
+  }
+
+  .btn:hover,
+  .btn:active {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .plan-card::before {
+    background-position: 110% 0 !important;
+    transition: none !important;
+  }
+
+  .plan-card::after {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+}

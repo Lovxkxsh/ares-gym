@@ -1,0 +1,773 @@
+/* Mobile-only layout corrections. Desktop styling remains controlled by index.css and pages-redesign.css. */
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    min-width: 320px;
+    width: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 100%;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .section-header {
+    margin-bottom: 34px;
+  }
+
+  .section-header .section-subtitle {
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .btn {
+    min-height: 46px;
+    padding: 12px 18px;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+
+  .nav-container {
+    gap: 12px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .nav-toggle {
+    min-width: 46px;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-menu.open {
+    display: flex;
+    max-height: calc(100dvh - var(--nav-height));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    animation: none;
+  }
+
+  .mobile-menu .nav-link {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  .home-feature-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 0 0 8px;
+  }
+
+  .home-feature-strip > .ares-reveal {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .home-feature-strip .card {
+    min-height: 0;
+    padding: 24px;
+  }
+
+  .home-philosophy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 22px;
+  }
+
+  .home-location-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .home-location-copy .section-title {
+    max-width: 560px;
+    font-size: clamp(2rem, 8vw, 2.7rem);
+    line-height: 1.04;
+  }
+
+  .home-location-copy > p {
+    margin-bottom: 20px;
+  }
+
+  .home-location-map {
+    height: clamp(280px, 82vw, 380px);
+  }
+
+  .home-location-fallback {
+    padding: 12px;
+    text-align: center;
+  }
+
+  .home-philosophy-frame {
+    padding: 8px;
+  }
+
+  .about-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 22px;
+  }
+
+  .about-values-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .about-values-strip .card {
+    min-height: 0;
+    padding: 24px;
+  }
+
+  .facilities-showcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    overflow: visible;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .facilities-showcase > .ares-reveal {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .facilities-showcase .media-card-frame {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .facilities-showcase .media-card-body {
+    padding: 22px;
+  }
+
+  .facilities-side .facility-row {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .page-header {
+    min-height: 250px;
+    padding: 54px 0 42px;
+  }
+
+  .page-header h1 {
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .page-header p {
+    max-width: 100%;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .page-header--about,
+  .page-header--facilities,
+  .page-header--membership,
+  .page-header--gallery,
+  .page-header--contact,
+  .page-header--admin-login,
+  .page-header--dashboard,
+  .page-header--privacy,
+  .page-header--terms,
+  .page-header--notfound {
+    min-height: 250px;
+    padding: 54px 0 42px;
+  }
+
+  .page-header--about .page-header-content,
+  .page-header--facilities .page-header-content,
+  .page-header--membership .page-header-content,
+  .page-header--gallery .page-header-content,
+  .page-header--contact .page-header-content,
+  .page-header--dashboard .page-header-content {
+    max-width: 100%;
+  }
+
+  .page-header--privacy,
+  .page-header--terms {
+    min-height: 220px;
+  }
+
+  .home-hero {
+    min-height: max(500px, 72svh);
+  }
+
+  .home-hero-content {
+    max-width: 100%;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .home-hero-title {
+    font-size: clamp(2.15rem, 9vw, 3.4rem);
+    line-height: 1.02;
+    overflow-wrap: normal;
+  }
+
+  .home-hero-subtitle {
+    max-width: 34ch;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .home-hero-kicker {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    padding: 7px 12px;
+  }
+
+  .home-hero-actions {
+    gap: 12px;
+  }
+
+  .home-hero-actions .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .page-header--gallery .page-header-img {
+    object-position: var(--header-pos, center center);
+  }
+
+  .gallery-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .gallery-story > .ares-reveal:nth-child(n) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .gallery-story-item .gallery-story-media {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery-story-item:focus-visible,
+  .transform-slide img:focus-visible {
+    outline: 2px solid var(--champagne);
+    outline-offset: 3px;
+  }
+
+  .gallery-story-caption {
+    min-height: 64px;
+    gap: 10px;
+    padding: 15px 16px;
+  }
+
+  .gallery-story-caption strong {
+    font-size: 0.95rem;
+  }
+
+  .gallery-story-caption span:last-child {
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .contact-details-card,
+  .enquiry-panel {
+    min-width: 0;
+    padding: 22px;
+  }
+
+  .contact-detail-value,
+  .site-footer li {
+    overflow-wrap: anywhere;
+  }
+
+  .form-group {
+    min-width: 0;
+  }
+
+  .form-input,
+  .form-textarea {
+    min-width: 0;
+    font-size: 16px;
+    scroll-margin-bottom: 35vh;
+  }
+
+  .admin-login-card {
+    width: 100%;
+  }
+
+  .admin-login-card .card {
+    padding: 26px 22px;
+  }
+
+  .admin-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .admin-console-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .admin-console-tables {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .admin-console-tables > .ares-reveal,
+  .admin-console-tables > .ares-reveal > div {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-console-tables h2 {
+    font-size: clamp(1.15rem, 5.6vw, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  .mock-note {
+    align-items: flex-start !important;
+    padding: 16px;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table tbody tr {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: minmax(5em, 0.38fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(232, 212, 178, 0.1);
+    overflow-wrap: anywhere;
+  }
+
+  .table td:last-child {
+    border-bottom: 0;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    color: var(--champagne);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .table td[data-label="Manage"] {
+    min-width: 0;
+  }
+
+  .table td[data-label="Manage"] > div {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .table td[data-label="Status"] select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Gallery: override inline min-width (720px) to remove horizontal scrollbar on mobile.
+     Visually affects only Gallery (the only admin table with an inline min-width). */
+  .admin-console-tables .table { min-width: 0 !important; }
+
+  /* Gallery status badge and column: keep Active/Inactive compact, prevent stretching on mobile */
+  .admin-console-tables > section:nth-child(3) .table td[data-label="Status"] {
+    grid-template-columns: minmax(5em, 0.38fr) minmax(0, auto);
+  }
+
+  .admin-console-tables > section:nth-child(3) .table td[data-label="Status"] .status-tag {
+    padding: 2px 8px;
+    font-size: 0.65rem;
+  }
+
+  .policy-ledger {
+    gap: 12px;
+  }
+
+  .policy-row {
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .policy-row > div {
+    min-width: 0;
+  }
+
+  .trainers-hero {
+    min-height: 58svh;
+  }
+
+  .trainers-hero .trainers-hero-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 56px 20px 38px;
+  }
+
+  .trainers-hero-title {
+    font-size: clamp(2.1rem, 9vw, 3.2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .trainers-hero-subtitle {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .trainers-profile {
+    display: block;
+    padding: 22px;
+  }
+
+  .trainers-profile-images {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .trainers-profile .trainers-profile-images img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+
+  .trainers-profile .achievements {
+    justify-content: flex-start;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .achievement-item {
+    max-width: 100%;
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .service-card {
+    min-width: 0;
+    padding: 24px;
+  }
+
+  .transform-slider {
+    max-width: 100%;
+  }
+
+  .transform-slide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 44px;
+  }
+
+  .transform-slider .transform-slide figure:only-child {
+    grid-column: 1;
+  }
+
+  .transform-slide img {
+    width: 100%;
+    height: clamp(170px, 58vw, 280px);
+    object-fit: contain;
+  }
+
+  .transform-slider-btn {
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .transform-pagination-dot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    transform: none;
+  }
+
+  .transform-pagination-dot::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--border-metallic);
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .transform-pagination-dot.is-active {
+    border: 0;
+    background: transparent;
+    transform: none;
+  }
+
+  .transform-pagination-dot.is-active::before {
+    border-color: var(--ivory);
+    background: var(--ivory);
+    transform: scale(1.25);
+  }
+
+  .transform-slider-btn--prev {
+    left: 3px;
+  }
+
+  .transform-slider-btn--next {
+    right: 3px;
+  }
+
+  .lightbox-overlay {
+    padding: 12px;
+  }
+
+  .lightbox {
+    max-width: 100%;
+    max-height: 86svh;
+  }
+
+  .lightbox img {
+    max-height: 82svh;
+    object-fit: contain;
+  }
+
+  .notfound-mark {
+    font-size: clamp(5rem, 24vw, 8rem);
+  }
+
+  .page-header--notfound + .section .container > div {
+    padding: 38px 22px;
+  }
+
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 30px;
+  }
+
+  .footer-bottom {
+    align-items: flex-start;
+  }
+
+  .footer-bottom-links {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .site-footer a,
+  .footer-bottom-links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .whatsapp-button {
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .whatsapp-button,
+  .instagram-button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+
+  .whatsapp-button span,
+  .instagram-button span {
+    display: none;
+  }
+
+  .whatsapp-button svg,
+  .instagram-button svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .whatsapp-button svg {
+    stroke-width: 2.5;
+  }
+
+  .instagram-button {
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .whatsapp-button--stacked {
+    bottom: max(64px, calc(env(safe-area-inset-bottom) + 52px));
+  }
+.whatsapp-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .page-stage {
+    animation: none;
+  }
+
+  .ares-tilt {
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .ares-tilt::after {
+    display: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .container {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .section {
+    padding: 44px 0;
+  }
+
+  .nav-brand {
+    gap: 8px;
+  }
+
+  .nav-brand-title {
+    font-size: 1.3rem;
+  }
+
+  .nav-brand-sub {
+    font-size: 0.52rem;
+    letter-spacing: 0.27em;
+  }
+
+  .mobile-menu {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .home-hero {
+    min-height: max(490px, 72svh);
+  }
+
+  .home-hero-content {
+    padding-top: 96px;
+  }
+
+  .home-hero-actions .btn {
+    width: 100%;
+  }
+
+  .contact-details-card,
+  .enquiry-panel,
+  .admin-login-card .card {
+    padding: 20px 16px;
+  }
+
+  .transform-slide {
+    padding-right: 40px;
+    padding-left: 40px;
+  }
+
+  .gallery-story-caption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .policy-row {
+    padding: 16px;
+  }
+
+  .whatsapp-button {
+    font-size: 0.82rem;
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-hero-kicker {
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+  }
+
+  .home-hero-title {
+    font-size: 2rem;
+  }
+
+  .trainers-hero .trainers-hero-content {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
