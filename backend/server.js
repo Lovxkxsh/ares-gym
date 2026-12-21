@@ -61,6 +61,15 @@ try {
     JSON.stringify(dbStatus.authInfo.authenticatedUserRoles),
   );
 
+  console.info(
+    'MongoDB effective privileges:',
+    JSON.stringify(
+      dbStatus.authInfo.authenticatedUserPrivileges?.filter(
+        (privilege) => privilege.resource?.db === 'ares_fitness',
+      ),
+    ),
+  );
+
   await ensureAuthIndexes();
   await ensureSeedMembershipPlans();
 
