@@ -7,6 +7,8 @@ const storedImageSchema = new mongoose.Schema({
   width: { type: Number, required: true, min: 1, max: 10000 },
   height: { type: Number, required: true, min: 1, max: 10000 },
   sha256: { type: String, required: true, match: /^[a-f0-9]{64}$/ },
+  cloudinaryPublicId: { type: String, default: null },
+  secureUrl: { type: String, default: null },
   uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   orphanedAt: { type: Date, default: null },
 }, { timestamps: true, collection: 'stored_images' });

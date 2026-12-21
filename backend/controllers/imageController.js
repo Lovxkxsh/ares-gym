@@ -5,7 +5,7 @@ import Trainer from '../models/Trainer.js';
 import { recordAdminActivity } from '../services/adminAuditService.js';
 import { cleanupStoredImageIfUnreferenced, storeUploadedImage } from '../services/imageStorageService.js';
 
-const imageUrl = (image) => `/api/media/${image.filename}`;
+const imageUrl = (image) => image.secureUrl || `/api/media/${image.filename}`;
 
 function validGalleryMetadata(body) {
   const allowed = new Set(['category', 'title', 'displayOrder', 'isActive']);
@@ -105,6 +105,9 @@ export async function servePublicImage(request, response) {
     'Content-Disposition': 'inline',
     'Cache-Control': 'public, max-age=300',
   });
+  if (image.secureUrl) {
+    return response.redirect(image.secureUrl);
+  }
   const { imageStorageDirectory, isStoredImageFilename } = await import('../services/imageStorageService.js');
   if (!isStoredImageFilename(filename)) return sendMissing(response, 'Image');
   response.sendFile(filename, { root: imageStorageDirectory, dotfiles: 'deny' }, (error) => {

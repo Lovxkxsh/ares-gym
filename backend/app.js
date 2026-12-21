@@ -33,6 +33,7 @@ app.use(helmet({
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
       frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com'],
+      'img-src': ["'self'", 'data:', 'https://res.cloudinary.com'],
     },
   },
 }));

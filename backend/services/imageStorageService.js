@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, open, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileTypeFromBuffer } from 'file-type';
 import sharp from 'sharp';
+import { v2 as cloudinary } from 'cloudinary';
 import GalleryImage from '../models/GalleryImage.js';
 import StoredImage from '../models/StoredImage.js';
 import Trainer from '../models/Trainer.js';
@@ -14,6 +14,12 @@ const ALLOWED = new Map([
   ['image/webp', { extension: 'webp', sharpFormat: 'webp' }],
 ]);
 const projectRoot = path.resolve(import.meta.dirname, '..', '..');
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 function configuredDirectory() {
   const directory = path.resolve(process.env.IMAGE_STORAGE_DIR
@@ -70,18 +76,21 @@ async function decodeImage(buffer, declaredMime) {
   }
 }
 
-async function writeExclusive(filename, buffer) {
-  await mkdir(imageStorageDirectory, { recursive: true, mode: 0o700 });
-  const filePath = safeFilePath(filename);
-  const handle = await open(filePath, 'wx', 0o600);
-  let writeError;
-  try { await handle.writeFile(buffer); } catch (error) { writeError = error; }
-  finally { await handle.close(); }
-  if (writeError) {
-    await unlink(filePath).catch(() => {});
-    throw writeError;
-  }
-  return filePath;
+async function uploadToCloudinary(buffer, originalFilename) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        resource_type: 'image',
+        folder: 'ares-gym',
+        public_id: originalFilename.replace(/\.[^/.]+$/, ''),
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
+    );
+    stream.end(buffer);
+  });
 }
 
 export async function storeUploadedImage(file, uploadedBy) {
@@ -89,23 +98,47 @@ export async function storeUploadedImage(file, uploadedBy) {
   if (file.size > MAX_IMAGE_BYTES) throw Object.assign(new Error('Image must be no larger than 5 MB.'), { statusCode: 413 });
   const decoded = await decodeImage(file.buffer, file.mimetype);
   const filename = `${randomUUID()}.${decoded.extension}`;
-  const filePath = await writeExclusive(filename, decoded.buffer);
+
+  let cloudinaryResult;
+  try {
+    cloudinaryResult = await uploadToCloudinary(decoded.buffer, filename);
+  } catch (error) {
+    throw Object.assign(new Error('Image upload to cloud storage failed.'), { statusCode: 502, cause: error });
+  }
+
+  if (!cloudinaryResult?.public_id || !cloudinaryResult?.secure_url) {
+    if (cloudinaryResult?.public_id) {
+      try { await cloudinary.uploader.destroy(cloudinaryResult.public_id); } catch {}
+    }
+    throw Object.assign(new Error('Cloudinary upload returned incomplete response.'), { statusCode: 502 });
+  }
+
   try {
     const image = await StoredImage.create({
-      filename, mimeType: decoded.mimeType, size: decoded.buffer.length,
-      width: decoded.width, height: decoded.height,
-      sha256: createHash('sha256').update(decoded.buffer).digest('hex'), uploadedBy,
+      filename,
+      mimeType: decoded.mimeType,
+      size: decoded.buffer.length,
+      width: decoded.width,
+      height: decoded.height,
+      sha256: createHash('sha256').update(decoded.buffer).digest('hex'),
+      uploadedBy,
+      cloudinaryPublicId: cloudinaryResult.public_id,
+      secureUrl: cloudinaryResult.secure_url,
     });
     return image;
   } catch (error) {
-    await unlink(filePath).catch(() => {});
+    try { await cloudinary.uploader.destroy(cloudinaryResult.public_id); } catch {}
     throw error;
   }
 }
 
-export async function safeDeleteStoredFile(filename) {
-  const filePath = safeFilePath(filename);
-  try { await unlink(filePath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+export async function safeDeleteStoredFile(cloudinaryPublicId) {
+  if (!cloudinaryPublicId) return;
+  try {
+    await cloudinary.uploader.destroy(cloudinaryPublicId);
+  } catch (error) {
+    if (error?.http_code !== 404 && !error?.message?.includes('not found')) throw error;
+  }
 }
 
 export async function cleanupStoredImageIfUnreferenced(imageId) {
@@ -119,7 +152,7 @@ export async function cleanupStoredImageIfUnreferenced(imageId) {
   if (trainerReference || galleryReference) return;
   image.orphanedAt = new Date();
   await image.save();
-  await safeDeleteStoredFile(image.filename);
+  await safeDeleteStoredFile(image.cloudinaryPublicId);
   await StoredImage.deleteOne({ _id: image._id, orphanedAt: image.orphanedAt });
 }
 

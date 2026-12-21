@@ -1,27 +1,45 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import sharp from 'sharp';
 import test, { after } from 'node:test';
 import 'dotenv/config';
 import { createCsrfToken, signAccessToken } from '../utils/authTokens.js';
+import { v2 as cloudinary } from 'cloudinary';
+import { PassThrough } from 'node:stream';
+
+// Mock Cloudinary to avoid real API calls; never require CLOUDINARY_API_KEY/SECRET
+const cloudinaryUploads = new Map();
+const destroyedPublicIds = new Set();
+
+cloudinary.uploader.upload_stream = (options, callback) => {
+  const stream = new PassThrough();
+  const publicId = options.public_id || `mock-${randomUUID()}`;
+  const secureUrl = `https://res.cloudinary.com/mock-cloud/image/upload/${publicId}`;
+  cloudinaryUploads.set(publicId, { public_id: publicId, secure_url: secureUrl });
+  callback(null, { public_id: publicId, secure_url: secureUrl });
+  return stream;
+};
+
+cloudinary.uploader.destroy = async (publicId) => {
+  destroyedPublicIds.add(publicId);
+  cloudinaryUploads.delete(publicId);
+  return { result: 'ok' };
+};
+
+function publicIdFromUrl(url) {
+  return url.split('/').pop();
+}
 
 const testDatabaseName = `ares_upload_test_${process.pid}_${randomBytes(4).toString('hex')}`;
 const testOrigin = (process.env.CORS_ORIGINS || 'http://localhost:5173').split(',')[0].trim();
 const unique = randomUUID();
 const ownerPassword = 'Upload-Test-Owner-Passphrase-195!';
 const customerPassword = 'Upload-Test-Customer-Passphrase-627!';
-let uploadDirectory;
 let testServer;
 let connected = false;
-
-process.env.IMAGE_STORAGE_DIR = await mkdtemp(path.join(os.tmpdir(), 'ares-image-upload-test-'));
-uploadDirectory = process.env.IMAGE_STORAGE_DIR;
 
 function databaseUri() {
   const username = process.env.MONGO_INITDB_ROOT_USERNAME;
@@ -42,13 +60,13 @@ function updateCookieJar(response, jar) {
   }
 }
 
-async function request(baseUrl, route, { method = 'GET', jar = new Map(), csrfToken, body, form, origin = testOrigin } = {}) {
+async function request(baseUrl, route, { method = 'GET', jar = new Map(), csrfToken, body, form, origin = testOrigin, redirect = 'follow' } = {}) {
   const headers = { Origin: origin };
   if (jar.size) headers.Cookie = [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
   if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(`${baseUrl}${route}`, {
-    method, headers,
+    method, headers, redirect,
     body: form || (body === undefined ? undefined : JSON.stringify(body)),
   });
   updateCookieJar(response, jar);
@@ -117,23 +135,28 @@ test('secure image uploads enforce Owner access and safely store, serve, replace
   const csrfDenied = await request(baseUrl, `/api/admin/trainers/${trainer._id}/profile-image`, { method: 'PUT', jar: ownerSession.jar, form: new FormData() });
   assert.equal(csrfDenied.response.status, 403);
 
-  let previousTrainerFilename;
-  let currentTrainerFilename;
+  let previousTrainerUrl;
+  let currentTrainerUrl;
   for (const [format, mime] of [['jpeg', 'image/jpeg'], ['png', 'image/png'], ['webp', 'image/webp']]) {
     const result = await upload(baseUrl, `/api/admin/trainers/${trainer._id}/profile-image`, ownerSession,
       await imageBuffer(format), { name: '../not-trusted.exe', declaredType: mime });
     assert.equal(result.response.status, 200, JSON.stringify(result.body));
-    assert.match(result.body.item.profileImage, /^\/api\/media\/[0-9a-f-]{36}\.(jpg|png|webp)$/);
-    const storedFile = path.basename(result.body.item.profileImage);
-    currentTrainerFilename = storedFile;
-    assert.ok(!storedFile.includes('not-trusted'));
-    const onDisk = await stat(path.join(uploadDirectory, storedFile));
-    assert.ok(onDisk.isFile());
-    const publicImage = await request(baseUrl, result.body.item.profileImage);
-    assert.equal(publicImage.response.status, 200);
-    assert.equal(publicImage.response.headers.get('x-content-type-options'), 'nosniff');
-    if (previousTrainerFilename) await assert.rejects(stat(path.join(uploadDirectory, previousTrainerFilename)), { code: 'ENOENT' });
-    previousTrainerFilename = storedFile;
+    assert.match(result.body.item.profileImage, /^https:\/\/res\.cloudinary\.com\/mock-cloud\/image\/upload\/[0-9a-f-]{36}$/);
+    assert.ok(!result.body.item.profileImage.includes('not-trusted'));
+    currentTrainerUrl = result.body.item.profileImage;
+
+    // Verify media endpoint redirects to Cloudinary URL
+    const stored = await StoredImage.findOne({ secureUrl: currentTrainerUrl });
+    assert.ok(stored, `StoredImage not found for ${currentTrainerUrl}`);
+    assert.ok(stored.cloudinaryPublicId, 'StoredImage missing cloudinaryPublicId');
+    const mediaResponse = await request(baseUrl, `/api/media/${stored.filename}`, { redirect: 'manual' });
+    assert.equal(mediaResponse.response.status, 302);
+    assert.equal(mediaResponse.response.headers.get('location'), currentTrainerUrl);
+
+    if (previousTrainerUrl) {
+      assert.ok(destroyedPublicIds.has(publicIdFromUrl(previousTrainerUrl)), `Expected Cloudinary destroy for ${previousTrainerUrl}`);
+    }
+    previousTrainerUrl = currentTrainerUrl;
   }
 
   assert.equal(await StoredImage.countDocuments(), 1);
@@ -160,28 +183,34 @@ test('secure image uploads enforce Owner access and safely store, serve, replace
     fields: { category: 'facility', title: 'Upload test photo' },
   });
   assert.equal(createdGallery.response.status, 201, JSON.stringify(createdGallery.body));
-  const galleryFileBefore = path.basename(createdGallery.body.item.imageUrl);
+  const galleryUrlBefore = createdGallery.body.item.imageUrl;
+  const storedBefore = await StoredImage.findOne({ secureUrl: galleryUrlBefore });
+  assert.ok(storedBefore, `StoredImage not found for ${galleryUrlBefore}`);
   const replacement = await upload(baseUrl, `/api/admin/gallery/${createdGallery.body.item.id}/image`, ownerSession,
     await imageBuffer('webp'), { declaredType: 'image/webp' });
   assert.equal(replacement.response.status, 200);
-  await assert.rejects(stat(path.join(uploadDirectory, galleryFileBefore)), { code: 'ENOENT' });
+  assert.ok(destroyedPublicIds.has(publicIdFromUrl(galleryUrlBefore)), `Expected Cloudinary destroy for replaced gallery image ${galleryUrlBefore}`);
+  const storedReplacement = await StoredImage.findOne({ secureUrl: replacement.body.item.imageUrl });
+  assert.ok(storedReplacement, `StoredImage not found for ${replacement.body.item.imageUrl}`);
+  const replacementMediaUrl = `/api/media/${storedReplacement.filename}`;
 
   const galleryRecord = await GalleryImage.findById(createdGallery.body.item.id);
   galleryRecord.isActive = false;
   await galleryRecord.save();
-  const hiddenMedia = await request(baseUrl, replacement.body.item.imageUrl);
+  const hiddenMedia = await request(baseUrl, replacementMediaUrl, { redirect: 'manual' });
   assert.equal(hiddenMedia.response.status, 404);
   galleryRecord.isActive = true;
   await galleryRecord.save();
-  const activeMedia = await request(baseUrl, replacement.body.item.imageUrl);
-  assert.equal(activeMedia.response.status, 200);
+  const activeMedia = await request(baseUrl, replacementMediaUrl, { redirect: 'manual' });
+  assert.equal(activeMedia.response.status, 302);
+  assert.equal(activeMedia.response.headers.get('location'), replacement.body.item.imageUrl);
 
   const publicTrainer = await request(baseUrl, '/api/public/trainers');
   assert.equal(publicTrainer.response.status, 200);
   assert.equal('profileImageFile' in publicTrainer.body.items.find((item) => item.id === String(trainer._id)), false);
   assert.equal('imageFile' in createdGallery.body.item, false);
 
-  const pathTraversal = await request(baseUrl, '/api/media/%2e%2e%2f..%2fpackage.json');
+  const pathTraversal = await request(baseUrl, '/api/media/%2e%2e%2f..%2fpackage.json', { redirect: 'manual' });
   assert.equal(pathTraversal.response.status, 404);
   const unauthorizedDelete = await request(baseUrl, `/api/admin/gallery/${createdGallery.body.item.id}`, {
     method: 'DELETE', jar: customerSession.jar, csrfToken: customerSession.csrfToken,
@@ -192,16 +221,23 @@ test('secure image uploads enforce Owner access and safely store, serve, replace
     method: 'DELETE', jar: ownerSession.jar, csrfToken: ownerSession.csrfToken,
   });
   assert.equal(galleryDelete.response.status, 204);
-  const deletedImageResponse = await request(baseUrl, replacement.body.item.imageUrl);
+  const deletedImageResponse = await request(baseUrl, replacementMediaUrl, { redirect: 'manual' });
   assert.equal(deletedImageResponse.response.status, 404);
-  await assert.rejects(stat(path.join(uploadDirectory, path.basename(replacement.body.item.imageUrl))), { code: 'ENOENT' });
+  assert.ok(destroyedPublicIds.has(publicIdFromUrl(replacement.body.item.imageUrl)), `Expected Cloudinary destroy for deleted gallery image ${replacement.body.item.imageUrl}`);
 
   const trainerDelete = await request(baseUrl, `/api/admin/trainers/${trainer._id}`, {
     method: 'DELETE', jar: ownerSession.jar, csrfToken: ownerSession.csrfToken,
   });
   assert.equal(trainerDelete.response.status, 204);
-  await assert.rejects(stat(path.join(uploadDirectory, currentTrainerFilename)), { code: 'ENOENT' });
-  assert.equal((await readdir(uploadDirectory)).length, 0);
+  assert.ok(destroyedPublicIds.has(publicIdFromUrl(currentTrainerUrl)), `Expected Cloudinary destroy for deleted trainer image ${currentTrainerUrl}`);
+
+  // Verify all StoredImage records have Cloudinary fields populated
+  const storedImages = await StoredImage.find({});
+  for (const img of storedImages) {
+    assert.ok(img.secureUrl, `StoredImage ${img._id} missing secureUrl`);
+    assert.ok(img.cloudinaryPublicId, `StoredImage ${img._id} missing cloudinaryPublicId`);
+    assert.match(img.secureUrl, /^https:\/\/res\.cloudinary\.com\/mock-cloud\/image\/upload\//);
+  }
 
   const logs = await AdminAuditLog.find({ adminUser: owner._id });
   assert.ok(logs.some((entry) => entry.action === 'trainer.profile_image.replace'));
@@ -214,5 +250,4 @@ after(async () => {
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   }
-  if (uploadDirectory) await rm(uploadDirectory, { recursive: true, force: true });
 });
