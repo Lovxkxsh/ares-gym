@@ -70,6 +70,12 @@ try {
     ),
   );
 
+  const usersInfo = await mongoose.connection.db
+    .listCollections({ name: 'users' })
+    .toArray();
+
+  console.info('Users collection details:', JSON.stringify(usersInfo));
+
   await ensureAuthIndexes();
   await ensureSeedMembershipPlans();
 
