@@ -17,11 +17,7 @@ const projectRoot = path.resolve(import.meta.dirname, '..', '..');
 
 function configuredDirectory() {
   const directory = path.resolve(process.env.IMAGE_STORAGE_DIR
-    || path.resolve(projectRoot, '..', 'ares-premium-fitness-private-media'));
-  const relative = path.relative(projectRoot, directory);
-  if (relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))) {
-    throw new Error('IMAGE_STORAGE_DIR must be outside the project directory.');
-  }
+    || path.resolve(projectRoot, 'backend', 'uploads', 'media'));
   return directory;
 }
 
