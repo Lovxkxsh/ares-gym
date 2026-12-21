@@ -43,7 +43,7 @@ const PLAN_PREVIEWS = [
 ];
 
 const GYM_MAPS_URL = 'https://maps.app.goo.gl/tmqH11ApYF3PoWeQ7?g_st=ac';
-const GYM_MAP_EMBED_URL = 'https://maps.google.com/maps?q=Ares%20fitness%20gym%4030.9389259,75.8341313&z=17&output=embed';
+const GYM_MAP_EMBED_URL = 'https://www.google.com/maps?q=Ares%20fitness%20gym%4030.9389259,75.8341313&z=17&output=embed';
 
 function Home() {
   const heroParallaxRef = useParallax(0.14);
