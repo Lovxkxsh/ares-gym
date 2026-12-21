@@ -28,7 +28,14 @@ const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
   .filter(Boolean);
 
 app.disable('x-powered-by');
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+      frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com'],
+    },
+  },
+}));
 
 app.use(cors({
   origin(origin, callback) {
