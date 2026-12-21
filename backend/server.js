@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import http from 'node:http';
-import mongoose from 'mongoose';
 import app from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { ensureAuthIndexes } from './config/authIndexes.js';
@@ -45,37 +44,6 @@ try {
   assertAuthConfiguration();
   await warmAuthServices();
   await connectDatabase();
-
-  const dbStatus = await mongoose.connection.db.admin().command({
-    connectionStatus: 1,
-    showPrivileges: true,
-  });
-
-  console.info(
-    'MongoDB authenticated users:',
-    JSON.stringify(dbStatus.authInfo.authenticatedUsers),
-  );
-
-  console.info(
-    'MongoDB authenticated roles:',
-    JSON.stringify(dbStatus.authInfo.authenticatedUserRoles),
-  );
-
-  console.info(
-    'MongoDB effective privileges:',
-    JSON.stringify(
-      dbStatus.authInfo.authenticatedUserPrivileges?.filter(
-        (privilege) => privilege.resource?.db === 'ares_fitness',
-      ),
-    ),
-  );
-
-  const usersInfo = await mongoose.connection.db
-    .listCollections({ name: 'users' })
-    .toArray();
-
-  console.info('Users collection details:', JSON.stringify(usersInfo));
-
   await ensureAuthIndexes();
   await ensureSeedMembershipPlans();
 
