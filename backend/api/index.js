@@ -24,11 +24,24 @@ async function ensureInitialized() {
   }
 
   const myInitPromise = (async () => {
-    await assertAuthConfiguration();
-    await warmAuthServices();
-    await connectDatabase();
-    await ensureAuthIndexes();
-    await ensureSeedMembershipPlans();
+    const stages = [
+      { name: 'authConfiguration', fn: () => assertAuthConfiguration() },
+      { name: 'authServices', fn: () => warmAuthServices() },
+      { name: 'databaseConnection', fn: () => connectDatabase() },
+      { name: 'authIndexes', fn: () => ensureAuthIndexes() },
+      { name: 'membershipPlans', fn: () => ensureSeedMembershipPlans() },
+    ];
+
+    for (const stage of stages) {
+      try {
+        await stage.fn();
+      } catch (error) {
+        console.error(
+          `Initialization failed at stage: ${stage.name}, error: ${error.name}, code: ${error.code}`
+        );
+        throw error;
+      }
+    }
     initialized = true;
   })();
 
