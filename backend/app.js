@@ -2,8 +2,6 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -18,9 +16,6 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 
 const app = express();
-
-const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
-const frontendDistPath = path.resolve(backendDirectory, '..', 'dist');
 
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
   .split(',')
@@ -71,28 +66,6 @@ app.use('/api/owner', ownerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/media', mediaRoutes);
-
-// Serve React frontend
-app.use(express.static(frontendDistPath));
-
-// Handle React frontend routes
-app.use((request, response, next) => {
-  if (
-    request.method === 'GET' &&
-    request.accepts('html') &&
-    !request.path.startsWith('/api/')
-  ) {
-    response.sendFile(
-      path.join(frontendDistPath, 'index.html'),
-      (error) => {
-        if (error) next(error);
-      }
-    );
-    return;
-  }
-
-  next();
-});
 
 app.use(notFoundHandler);
 app.use(errorHandler);

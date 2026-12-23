@@ -16,7 +16,7 @@ const DEFAULT_MEMBERSHIP_PLANS = [
     durationMonths: 3,
     price: 3999,
     description: 'Three month membership.',
-    features: ['â‚¹1,333/month'],
+    features: ['₹1,333/month'],
     displayOrder: 2,
   },
   {
@@ -24,7 +24,7 @@ const DEFAULT_MEMBERSHIP_PLANS = [
     durationMonths: 6,
     price: 6999,
     description: 'Six month membership.',
-    features: ['â‚¹1,167/month'],
+    features: ['₹1,167/month'],
     displayOrder: 3,
   },
   {
@@ -32,7 +32,7 @@ const DEFAULT_MEMBERSHIP_PLANS = [
     durationMonths: 12,
     price: 11999,
     description: 'Twelve month membership.',
-    features: ['Just â‚¹1,000/month'],
+    features: ['Just ₹1,000/month'],
     displayOrder: 4,
   },
   {
@@ -40,7 +40,7 @@ const DEFAULT_MEMBERSHIP_PLANS = [
     durationMonths: 12,
     price: 19999,
     description: 'Twelve months membership for two people.',
-    features: ['12 MONTHS', 'Two people â€¢ One year of fitness'],
+    features: ['Two people • One year of fitness'],
     displayOrder: 5,
   },
 ];
